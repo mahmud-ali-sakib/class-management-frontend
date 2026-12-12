@@ -12,6 +12,7 @@ import {
   CardDescription,
   CardFooter,
 } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
 import { InputPassword } from "@/components/refine-ui/form/input-password";
 import {
   Form,
@@ -90,44 +91,56 @@ export const SignUpForm = () => {
     }
   };
 
+  const isBusy = form.formState.isSubmitting || isRegistering;
+
   return (
-    <div className="sign-up">
-      <div className="logo">
-        <img src="/logo.png" alt="Logo" />
+    <div className="flex min-h-svh w-full flex-col items-center justify-center gap-6 bg-muted/40 px-4 py-10">
+      <div className="flex items-center justify-center">
+        <img src="/logo.png" alt="Logo" className="h-10 w-auto" />
       </div>
 
-      <Card className="card">
-        <CardHeader className="header">
-          <CardTitle className="title">Register</CardTitle>
-          <CardDescription className="description">
+      <Card className="w-full max-w-md gap-0 py-0 shadow-sm">
+        <CardHeader className="gap-1 px-6 pt-8 pb-2 text-center sm:px-8">
+          <CardTitle className="text-2xl font-semibold tracking-tight">
+            Register
+          </CardTitle>
+          <CardDescription className="text-muted-foreground">
             Create an account to get started.
           </CardDescription>
         </CardHeader>
 
-        <CardContent className="content">
+        <CardContent className="px-6 pt-4 pb-8 sm:px-8">
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="form">
+            <form
+              onSubmit={form.handleSubmit(onSubmit)}
+              className="flex flex-col gap-5"
+            >
               {/* User Type Selection */}
               <FormField
                 control={form.control}
                 name="role"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem className="gap-2">
                     <FormLabel>Role *</FormLabel>
                     <FormControl>
-                      <div className="roles">
+                      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                         {ROLE_OPTIONS.map((role) => {
+                          const isActive = field.value === role.value;
                           return (
                             <button
                               key={role.value}
                               type="button"
+                              aria-pressed={isActive}
                               onClick={() => field.onChange(role.value)}
                               className={cn(
-                                "role-button",
-                                field.value === role.value && "is-active"
+                                "flex flex-col items-center justify-center gap-1.5 rounded-lg border bg-background px-3 py-3 text-sm font-medium text-muted-foreground transition-colors",
+                                "hover:bg-accent hover:text-accent-foreground",
+                                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                                isActive &&
+                                  "border-primary bg-primary/5 text-foreground ring-1 ring-primary"
                               )}
                             >
-                              <role.icon />
+                              <role.icon className="size-5" />
                               <span>{role.label}</span>
                             </button>
                           );
@@ -144,7 +157,7 @@ export const SignUpForm = () => {
                 control={form.control}
                 name="image"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem className="gap-2">
                     <FormLabel>Profile Photo</FormLabel>
                     <FormControl>
                       <UploadWidget
@@ -182,10 +195,15 @@ export const SignUpForm = () => {
                 control={form.control}
                 name="name"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem className="gap-2">
                     <FormLabel>Full Name *</FormLabel>
                     <FormControl>
-                      <Input placeholder="John Doe" {...field} />
+                      <Input
+                        placeholder="John Doe"
+                        autoComplete="name"
+                        className="h-10"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -196,12 +214,14 @@ export const SignUpForm = () => {
                 control={form.control}
                 name="email"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem className="gap-2">
                     <FormLabel>Email *</FormLabel>
                     <FormControl>
                       <Input
                         type="email"
                         placeholder="john.doe@example.com"
+                        autoComplete="email"
+                        className="h-10"
                         {...field}
                       />
                     </FormControl>
@@ -214,12 +234,13 @@ export const SignUpForm = () => {
                 control={form.control}
                 name="password"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem className="gap-2">
                     <FormLabel>Password *</FormLabel>
                     <FormControl>
                       <InputPassword
                         {...field}
-                        placeholder="Enter your password"
+                        autoComplete="new-password"
+                        placeholder="At least 8 characters"
                       />
                     </FormControl>
                     <FormMessage />
@@ -230,20 +251,25 @@ export const SignUpForm = () => {
               <Button
                 type="submit"
                 size="lg"
-                className="submit"
-                disabled={form.formState.isSubmitting || isRegistering}
+                className="h-10 w-full"
+                disabled={isBusy}
               >
-                {form.formState.isSubmitting || isRegistering
-                  ? "Creating Account..."
-                  : "Create Account"}
+                {isBusy ? "Creating Account..." : "Create Account"}
               </Button>
             </form>
           </Form>
         </CardContent>
 
-        <CardFooter className="footer">
+        <Separator />
+
+        <CardFooter className="justify-center gap-1.5 px-6 py-5 text-sm text-muted-foreground sm:px-8">
           <span>Already have an account?</span>
-          <Link to="/login">Sign in</Link>
+          <Link
+            to="/login"
+            className="font-medium text-foreground underline-offset-4 hover:underline"
+          >
+            Sign in
+          </Link>
         </CardFooter>
       </Card>
     </div>
